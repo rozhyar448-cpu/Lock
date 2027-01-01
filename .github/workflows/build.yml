@@ -1,0 +1,25 @@
+name: Build dylib
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=13.0 \
+            -dynamiclib -fobjc-arc \
+            -framework UIKit -framework Foundation \
+            -install_name @executable_path/Lock.dylib \
+            Lock.m -o Lock.dylib
+          codesign -f -s - Lock.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lock-dylib
+          path: Lock.dylib
